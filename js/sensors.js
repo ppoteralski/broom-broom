@@ -19,6 +19,7 @@ const SensorsModule = (function () {
       setStatus(status) {
         const dot = header.querySelector('.dot');
         dot.className = `dot dot-${status}`;
+        AppState.sensorStatus[name] = status;
       },
       setBody(text) {
         clearChildren(body);

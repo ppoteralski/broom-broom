@@ -170,5 +170,15 @@ body {
 
 .empty-note { color: var(--text-dim); padding: 8px; }
 
+.section-highlights { border-color: var(--accent); }
+.hl-block { margin-bottom: 14px; }
+.hl-heading { color: var(--accent); font-weight: bold; margin-bottom: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+.hl-env-line { font-size: 12px; color: var(--text); word-break: break-word; }
+.hl-sensor-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hl-sensor-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 11px; }
+.hl-list { font-size: 11px; }
+.hl-list-row { padding: 3px 0; border-bottom: 1px solid var(--border); word-break: break-word; color: var(--text); }
+.hl-new { color: var(--blue); }
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }

@@ -6,6 +6,7 @@ const AppState = {
   discoveries: [],
   events: [],
   sensors: {},
+  sensorStatus: {},
   watches: [],
   consoleLog: [],
   liveMonitor: [],

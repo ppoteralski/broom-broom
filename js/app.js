@@ -14,7 +14,8 @@
     StorageModule,
     PerfModule,
     LiveMonitorModule,
-    ExportModule
+    ExportModule,
+    HighlightsModule
   ];
 
   window.addEventListener('error', (e) => {
