@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tesla Browser Capability Explorer</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="app-header">
+  <h1>Tesla Browser Capability Explorer</h1>
+  <p class="app-subtitle">Runtime debug &amp; discovery tool — not an engine sound app.</p>
+</header>
+
+<main class="dashboard">
+
+  <details class="section" open>
+    <summary>1. Environment</summary>
+    <div class="section-body" id="env-content"></div>
+  </details>
+
+  <details class="section">
+    <summary>2. Global Object Explorer</summary>
+    <div class="section-body">
+      <input type="text" id="explorer-search" class="search-input" placeholder="Filter root objects...">
+      <div id="explorer-content"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>3. Runtime API Discovery</summary>
+    <div class="section-body">
+      <div class="toolbar">
+        <input type="text" id="discovery-search" class="search-input" placeholder="Filter discovered paths...">
+        <button id="discovery-rescan" class="btn">Rescan</button>
+      </div>
+      <div id="discovery-content"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>4. Event Monitor</summary>
+    <div class="section-body">
+      <div class="toolbar">
+        <button id="events-clear" class="btn">Clear Log</button>
+      </div>
+      <div id="events-content" class="log-scroll"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>5. Sensor Dashboard</summary>
+    <div class="section-body">
+      <div id="sensors-content" class="sensor-grid"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>6. Property Watcher</summary>
+    <div class="section-body">
+      <div class="toolbar">
+        <input type="text" id="watcher-input" class="search-input" placeholder="e.g. navigator.userAgent">
+        <button id="watcher-add" class="btn">Add Watch</button>
+      </div>
+      <div id="watcher-content"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>7. Console Viewer</summary>
+    <div class="section-body">
+      <div class="toolbar">
+        <button id="console-clear" class="btn">Clear Console</button>
+      </div>
+      <div id="console-content" class="log-scroll"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>8. Storage Inspector</summary>
+    <div class="section-body">
+      <div class="toolbar">
+        <button id="storage-refresh" class="btn">Refresh</button>
+      </div>
+      <div id="storage-content"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>9. Performance</summary>
+    <div class="section-body" id="perf-content"></div>
+  </details>
+
+  <details class="section">
+    <summary>Live Runtime Monitoring</summary>
+    <div class="section-body">
+      <div id="livemonitor-content" class="log-scroll"></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>10. Export</summary>
+    <div class="section-body">
+      <button id="export-button" class="btn btn-primary">Export All Data as JSON</button>
+    </div>
+  </details>
+
+</main>
+
+<script src="./js/utils.js"></script>
+<script src="./js/environment.js"></script>
+<script src="./js/explorer.js"></script>
+<script src="./js/discovery.js"></script>
+<script src="./js/events.js"></script>
+<script src="./js/sensors.js"></script>
+<script src="./js/watcher.js"></script>
+<script src="./js/console-mirror.js"></script>
+<script src="./js/storage.js"></script>
+<script src="./js/perf.js"></script>
+<script src="./js/live-monitor.js"></script>
+<script src="./js/export.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
