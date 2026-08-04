@@ -31,8 +31,15 @@
     <div class="mode-label">Engine sound</div>
     <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Engine sound mode">
       <button type="button" class="mode-btn" data-mode="synth">Synth</button>
-      <button type="button" class="mode-btn" data-mode="sample">Sample</button>
-      <button type="button" class="mode-btn active" data-mode="real">Real V8</button>
+      <button type="button" class="mode-btn active" data-mode="sample">Real</button>
+      <button type="button" class="mode-btn" data-mode="real">Physical</button>
+    </div>
+
+    <div class="mode-label">Driving mode</div>
+    <div id="driving-toggle" class="mode-toggle" role="group" aria-label="Driving mode">
+      <button type="button" class="mode-btn active" data-driving="normal">Normal</button>
+      <button type="button" class="mode-btn" data-driving="sport">Sport</button>
+      <button type="button" class="mode-btn" data-driving="manual">Manual</button>
     </div>
 
     <div class="button-row">
@@ -41,9 +48,17 @@
     </div>
 
     <button id="test-btn" class="btn btn-test">🏁 Test broom broom</button>
+
+    <div class="manual-rpm" id="manual-rpm-block" hidden>
+      <div class="tuning-row-header">
+        <span>Manual RPM</span>
+        <span class="value" id="manual-rpm-value">800</span>
+      </div>
+      <input type="range" id="manual-rpm-input" min="800" max="6000" step="50" value="800" disabled>
+    </div>
   </div>
 
-  <p id="real-warning" class="warning" hidden>Real V8 mode needs AudioWorklet, not supported here — using Synth instead.</p>
+  <p id="real-warning" class="warning" hidden>Physical mode needs AudioWorklet, not supported here — using Synth instead.</p>
   <p id="gps-status" class="gps-status"></p>
 
   <details class="tuning">

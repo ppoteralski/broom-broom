@@ -1,8 +1,8 @@
-// Orchestrator — wires GPS speed -> RPM model -> selected audio engine (Synth or Real V8),
-// the Test broom broom demo button, and the live sound-tuning sliders. Single shared
-// AudioContext, engines are singleton modules swapped in/out (SynthEngine is a classic
-// global, RealEngine is a lazy dynamic-imported ES module so Three.js only loads if
-// "Real V8" is picked).
+// Orchestrator — wires GPS speed -> RPM model -> selected audio engine (Synth, Sample,
+// or Physical), the Normal/Sport/Manual driving mode, the Test broom broom demo, and
+// the live sound-tuning sliders. Single shared AudioContext, engines are singleton
+// modules swapped in/out (SynthEngine/SampleEngine are classic globals, RealEngine is
+// a lazy dynamic-imported ES module so Three.js only loads if "Physical" is picked).
 'use strict';
 
 (function () {
@@ -36,13 +36,14 @@
   let started = false;
   let realEngineSingleton = null;
   let unsubscribeSpeed = null;
-  let currentMode = 'real';
+  let currentMode = 'sample';
+  let drivingMode = 'normal'; // 'normal' | 'sport' | 'manual'
   // Slider values persist here across stop/start and mode switches, so the panel
   // always shows something and tweaks made while stopped apply on next Start.
   const pendingTuning = { synth: {}, real: {}, sample: {} };
   // Changes made while playing are coalesced into one setParams() per animation
   // frame instead of one per 'input' event — dragging a slider fires that event
-  // continuously, and Real V8's setParams rebuilds the whole cylinder/waveguide
+  // continuously, and Physical mode's setParams rebuilds the whole cylinder/waveguide
   // array via postMessage to the worklet, which stutters/drops out if flooded.
   let pendingDiff = {};
   let applyScheduled = false;
@@ -55,6 +56,11 @@
     els.testBtn = qs('test-btn');
     els.modeToggle = qs('mode-toggle');
     els.modeButtons = Array.from(els.modeToggle.querySelectorAll('.mode-btn'));
+    els.drivingToggle = qs('driving-toggle');
+    els.drivingButtons = Array.from(els.drivingToggle.querySelectorAll('.mode-btn'));
+    els.manualRpmBlock = qs('manual-rpm-block');
+    els.manualRpmInput = qs('manual-rpm-input');
+    els.manualRpmValue = qs('manual-rpm-value');
     els.rpmValue = qs('rpm-value');
     els.speedValue = qs('speed-value');
     els.gearValue = qs('gear-value');
@@ -66,6 +72,14 @@
   function setMode(mode) {
     currentMode = mode;
     els.modeButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === mode));
+  }
+
+  function setDrivingMode(mode) {
+    drivingMode = mode;
+    els.drivingButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.driving === mode));
+    RpmModel.setDrivingMode(mode === 'sport' ? 'sport' : 'normal');
+    els.manualRpmBlock.hidden = mode !== 'manual';
+    els.manualRpmInput.disabled = !(started && mode === 'manual');
   }
 
   function setDisplay(rpm, speedMps) {
@@ -172,8 +186,16 @@
     });
   }
 
+  function manualRpmChange() {
+    if (!started || drivingMode !== 'manual') return;
+    const rpm = Number(els.manualRpmInput.value);
+    els.manualRpmValue.textContent = String(rpm);
+    currentEngine.setRpm(rpm);
+    setDisplay(rpm);
+  }
+
   function handleSpeedUpdate(state) {
-    if (DemoMode.isRunning()) return;
+    if (DemoMode.isRunning() || drivingMode === 'manual') return;
     if (state.error) {
       els.gpsStatus.textContent = `GPS error: ${state.error}`;
       return;
@@ -198,9 +220,12 @@
     els.startBtn.disabled = true;
     els.stopBtn.disabled = false;
     els.testBtn.disabled = false;
+    els.manualRpmInput.disabled = drivingMode !== 'manual';
 
     RpmModel.reset();
     setDisplay(RpmModel.IDLE_RPM, 0);
+    els.manualRpmInput.value = String(RpmModel.IDLE_RPM);
+    els.manualRpmValue.textContent = String(RpmModel.IDLE_RPM);
 
     const saved = pendingTuning[currentMode];
     if (Object.keys(saved).length) currentEngine.setParams(saved);
@@ -209,7 +234,7 @@
     if (SpeedSource.isSupported()) {
       SpeedSource.start();
     } else {
-      els.gpsStatus.textContent = 'Geolocation not supported — use Test broom broom.';
+      els.gpsStatus.textContent = 'Geolocation not supported — use Test broom broom or Manual.';
     }
   }
 
@@ -225,6 +250,7 @@
     els.startBtn.disabled = false;
     els.stopBtn.disabled = true;
     els.testBtn.disabled = true;
+    els.manualRpmInput.disabled = true;
     setDisplay(0, 0);
     els.gpsStatus.textContent = '';
   }
@@ -275,6 +301,14 @@
         });
       });
     });
+    els.drivingButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setDrivingMode(btn.dataset.driving));
+    });
+
+    els.manualRpmInput.min = String(RpmModel.IDLE_RPM);
+    els.manualRpmInput.max = String(RpmModel.REDLINE_RPM);
+    els.manualRpmInput.value = String(RpmModel.IDLE_RPM);
+    els.manualRpmInput.addEventListener('input', manualRpmChange);
 
     els.stopBtn.disabled = true;
     els.testBtn.disabled = true;

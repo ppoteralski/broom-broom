@@ -8,18 +8,22 @@ const DemoMode = (function () {
   let running = false;
 
   // [time in ms, rpm] keyframes describing two throttle blips then settle to idle.
+  // Each peak holds briefly (a plateau, not a single instantaneous point) so the
+  // high rpm is actually visible/audible rather than flashing by in one frame.
   function buildKeyframes() {
     const idle = RpmModel.IDLE_RPM;
     const redline = RpmModel.REDLINE_RPM;
     const peak1 = idle + (redline - idle) * 0.85;
-    const peak2 = idle + (redline - idle) * 1.0;
+    const peak2 = redline;
     return [
       [0, idle],
       [500, peak1],
-      [900, idle + (redline - idle) * 0.35],
-      [1400, peak2],
-      [1900, idle + (redline - idle) * 0.3],
-      [2600, idle]
+      [650, peak1],
+      [1050, idle + (redline - idle) * 0.35],
+      [1450, peak2],
+      [1650, peak2],
+      [2050, idle + (redline - idle) * 0.3],
+      [2750, idle]
     ];
   }
 
