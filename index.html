@@ -28,12 +28,12 @@
   </div>
 
   <div class="controls">
-    <label class="mode-label" for="mode-select">Engine sound</label>
-    <select id="mode-select" class="mode-select">
-      <option value="synth">Synth (lightweight)</option>
-      <option value="sample">Sample-based (game-style)</option>
-      <option value="real">Real V8 (physical model)</option>
-    </select>
+    <div class="mode-label">Engine sound</div>
+    <div id="mode-toggle" class="mode-toggle" role="group" aria-label="Engine sound mode">
+      <button type="button" class="mode-btn" data-mode="synth">Synth</button>
+      <button type="button" class="mode-btn" data-mode="sample">Sample</button>
+      <button type="button" class="mode-btn active" data-mode="real">Real V8</button>
+    </div>
 
     <div class="button-row">
       <button id="start-btn" class="btn btn-primary">Start</button>

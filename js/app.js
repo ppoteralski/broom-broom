@@ -36,6 +36,7 @@
   let started = false;
   let realEngineSingleton = null;
   let unsubscribeSpeed = null;
+  let currentMode = 'real';
   // Slider values persist here across stop/start and mode switches, so the panel
   // always shows something and tweaks made while stopped apply on next Start.
   const pendingTuning = { synth: {}, real: {}, sample: {} };
@@ -52,13 +53,19 @@
     els.startBtn = qs('start-btn');
     els.stopBtn = qs('stop-btn');
     els.testBtn = qs('test-btn');
-    els.modeSelect = qs('mode-select');
+    els.modeToggle = qs('mode-toggle');
+    els.modeButtons = Array.from(els.modeToggle.querySelectorAll('.mode-btn'));
     els.rpmValue = qs('rpm-value');
     els.speedValue = qs('speed-value');
     els.gearValue = qs('gear-value');
     els.gpsStatus = qs('gps-status');
     els.realWarning = qs('real-warning');
     els.tuningContent = qs('tuning-content');
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    els.modeButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === mode));
   }
 
   function setDisplay(rpm, speedMps) {
@@ -102,7 +109,7 @@
       const real = await loadRealEngine();
       if (!real.isSupported()) {
         els.realWarning.hidden = false;
-        els.modeSelect.value = 'synth';
+        setMode('synth');
         return synthWrapper();
       }
       els.realWarning.hidden = true;
@@ -184,19 +191,18 @@
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-    currentEngine = await makeEngine(els.modeSelect.value);
+    currentEngine = await makeEngine(currentMode);
     await currentEngine.start(audioCtx);
     started = true;
 
     els.startBtn.disabled = true;
     els.stopBtn.disabled = false;
     els.testBtn.disabled = false;
-    els.modeSelect.disabled = false;
 
     RpmModel.reset();
     setDisplay(RpmModel.IDLE_RPM, 0);
 
-    const saved = pendingTuning[els.modeSelect.value];
+    const saved = pendingTuning[currentMode];
     if (Object.keys(saved).length) currentEngine.setParams(saved);
 
     unsubscribeSpeed = SpeedSource.onUpdate(handleSpeedUpdate);
@@ -234,19 +240,20 @@
     );
   }
 
-  async function onModeChange() {
-    buildTuningUI(els.modeSelect.value);
+  async function onModeChange(mode) {
+    setMode(mode);
+    buildTuningUI(currentMode);
     if (!started) return;
 
     const previousEngine = currentEngine;
-    currentEngine = await makeEngine(els.modeSelect.value);
+    currentEngine = await makeEngine(currentMode);
     if (previousEngine) previousEngine.stop();
     await currentEngine.start(audioCtx);
     RpmModel.reset();
     currentEngine.setRpm(RpmModel.IDLE_RPM);
     setDisplay(RpmModel.IDLE_RPM, 0);
 
-    const saved = pendingTuning[els.modeSelect.value];
+    const saved = pendingTuning[currentMode];
     if (Object.keys(saved).length) currentEngine.setParams(saved);
   }
 
@@ -259,13 +266,18 @@
     }));
     els.stopBtn.addEventListener('click', stop);
     els.testBtn.addEventListener('click', testBroomBroom);
-    els.modeSelect.addEventListener('change', () => onModeChange().catch((err) => {
-      console.error(err);
-      els.gpsStatus.textContent = `Audio error: ${err.message}`;
-    }));
+    els.modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.mode === currentMode) return;
+        onModeChange(btn.dataset.mode).catch((err) => {
+          console.error(err);
+          els.gpsStatus.textContent = `Audio error: ${err.message}`;
+        });
+      });
+    });
 
     els.stopBtn.disabled = true;
     els.testBtn.disabled = true;
-    buildTuningUI(els.modeSelect.value);
+    buildTuningUI(currentMode);
   });
 })();

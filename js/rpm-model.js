@@ -6,27 +6,34 @@ const RpmModel = (function () {
   const IDLE_RPM = 800;
   const REDLINE_RPM = 6000;
   const SHIFT_RPM = 5500;
-  const DOWNSHIFT_RPM = 1500;
+  const DOWNSHIFT_RPM = 1800;
   const RPM_SMOOTHING = 0.15;
-  // top speed (m/s) reachable in each gear before hitting SHIFT_RPM
+  // Minimum time between gear changes — without this, a speed that hovers right at
+  // a shift boundary flips gear every update (rapid up/down "hunting").
+  const SHIFT_COOLDOWN_MS = 800;
+  // Nominal top speed (m/s) of each gear at redline — used to derive a continuous
+  // rpm-per-speed ratio, not a hard band. GEAR_RATIOS[gear] = rpm gained per m/s.
   const GEAR_TOP_SPEED = [6, 12, 20, 30, 45, 70];
+  const GEAR_RATIOS = GEAR_TOP_SPEED.map((topSpeed) => (REDLINE_RPM - IDLE_RPM) / topSpeed);
 
   let currentGear = 0;
   let smoothedRpm = IDLE_RPM;
+  let lastShiftTime = 0;
 
   function clamp(v, min, max) {
     return Math.min(max, Math.max(min, v));
   }
 
+  // Continuous, not banded: rpm at a given speed scales smoothly with gear ratio,
+  // so switching gear changes rpm proportionally (like a real ratio swap) instead
+  // of resetting to some artificial per-band zero point.
   function rpmForGear(speedMps, gear) {
-    const gearMin = gear === 0 ? 0 : GEAR_TOP_SPEED[gear - 1];
-    const gearMax = GEAR_TOP_SPEED[gear];
-    const span = Math.max(gearMax - gearMin, 0.01);
-    const progress = clamp((speedMps - gearMin) / span, 0, 1.3);
-    return IDLE_RPM + progress * (REDLINE_RPM - IDLE_RPM);
+    return IDLE_RPM + speedMps * GEAR_RATIOS[gear];
   }
 
   function update(speedMps) {
+    const now = Date.now();
+
     if (speedMps < 0.3) {
       currentGear = 0;
       smoothedRpm += RPM_SMOOTHING * (IDLE_RPM - smoothedRpm);
@@ -34,13 +41,16 @@ const RpmModel = (function () {
     }
 
     let targetRpm = rpmForGear(speedMps, currentGear);
+    const cooledDown = now - lastShiftTime > SHIFT_COOLDOWN_MS;
 
-    if (targetRpm > SHIFT_RPM && currentGear < GEAR_TOP_SPEED.length - 1) {
+    if (cooledDown && targetRpm > SHIFT_RPM && currentGear < GEAR_RATIOS.length - 1) {
       currentGear += 1;
       targetRpm = rpmForGear(speedMps, currentGear);
-    } else if (targetRpm < DOWNSHIFT_RPM && currentGear > 0) {
+      lastShiftTime = now;
+    } else if (cooledDown && targetRpm < DOWNSHIFT_RPM && currentGear > 0) {
       currentGear -= 1;
       targetRpm = rpmForGear(speedMps, currentGear);
+      lastShiftTime = now;
     }
 
     smoothedRpm += RPM_SMOOTHING * (targetRpm - smoothedRpm);
@@ -50,6 +60,7 @@ const RpmModel = (function () {
   function reset() {
     currentGear = 0;
     smoothedRpm = IDLE_RPM;
+    lastShiftTime = 0;
   }
 
   function getGear() {

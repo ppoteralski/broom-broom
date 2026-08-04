@@ -100,14 +100,32 @@ h1 {
   text-align: left;
 }
 
-.mode-select {
-  width: 100%;
-  padding: 12px;
+.mode-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 12px 8px;
   border-radius: 12px;
   border: 1px solid #333;
   background: var(--panel);
   color: var(--text);
-  font-size: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #2a0b04;
+}
+
+.mode-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .button-row {
